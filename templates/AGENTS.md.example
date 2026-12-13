@@ -1,0 +1,20 @@
+# Agent Collaboration & Memory Protocol (Example)
+
+> Copy this snippet into your global instructions file (`GEMINI.md`, `CLAUDE.md`, or `.cursorrules`).
+
+## 1. Local Long-Term Memory (`local-memory` MCP)
+- **Progressive Disclosure**: When a task involves user preferences or cross-session context, call `list_memory_index` (<=150 lines) or `locate_memory` (powered by local Ollama) first, then call `read_memory` on only the exact needed file(s). Never dump all memory files into context.
+- **4-Category Archiving (`save_memory`)**:
+  - `user`: User profile, working preferences.
+  - `feedback`: Corrections or approved habits (capture proactively without waiting to be asked; set `pinned=True` for standing rules).
+  - `project`: Ongoing goals and key decisions not derivable from source files.
+  - `reference`: External pointers and local paths.
+- **Explicit Skip List**: Do NOT save details derivable directly from current code, Git history, or one-off debug logs.
+- **Auto Dream**: When asked to consolidate memories, call `dream_consolidate`, present the audit report, and apply cleanups only after user confirmation.
+
+## 2. Project-Level Decisions & Pitfalls (`docs/decisions/`)
+- Keep project-specific architecture rationales inside each project's `docs/decisions/` (`00-pitfalls.md` + per-module `01-why-*.md`), separate from personal memory.
+- **Before editing**: Read the relevant decision doc and `00-pitfalls.md` so you don't accidentally remove a load-bearing workaround.
+- **After verifying**: Append a concise decision summary (problem -> rejected options -> rationale -> preconditions). Never dump or store raw hidden chain-of-thought.
+- **Lifecycle & Human Promotion Gate**: Tag pitfalls with `Recurrence` and state (`OPEN` / `BARRED` / `ABSORBED` / `ARCHIVED`). Promoting a recurring pattern to a global `SKILL.md` requires explicit user approval and documented preconditions to prevent overfitting.
+- **Sandbox Exploration**: Test bold/risky refactors in an isolated `AgentLab/` directory before touching production code.
